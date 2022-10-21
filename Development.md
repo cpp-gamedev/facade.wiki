@@ -60,11 +60,15 @@ If the Vulkan SDK is installed and in `PATH`, validation layers should be picked
 
 ## Embedding Shaders
 
-`glslc` is required in `PATH` to compile GLSL to SPIR-V (Vulkan SDK should automatically install it), which is done by CMake + `embed-shader` (a tool in the project) before `facade` is built. The compiled SPIR-V is embedded into C++ sources and referenced by the application.
+`glslc` is required in `PATH` to compile GLSL to SPIR-V (Vulkan SDK should automatically install it), which is done by CMake + `embed-shader` (a tool in the project) before `facade` is built. The compiled SPIR-V is embedded into C++ sources and referenced by the application. This can be disabled by unsetting the CMake option `FACADE_BUILD_SHADERS`, in which case modifications to GLSL shaders will not be reflected in the build.
 
 ## Pull Requests
 
-Pusing directly to `main` is not permitted except in very specific circumstances (mainly to fix a broken branch): it should always be in a state where it builds and runs cleanly. 
+Pushing directly to `main` is not permitted except in very specific circumstances (mainly to fix a broken branch): it should always be in a state where it builds and runs cleanly. 
+
+### Formatting
+
+Any code files changed / added must also have been run through `clang-format` (and the configuration in `.editorconfig`). It is recommended to set this up through your IDE, ideally formatting on save. Alternatively, invoke `clang-format` on the file after editing it. EditorConfig can be installed via IDE plugins / extensions, and will work silently after that.
 
 ### Code Reviews
 
@@ -73,3 +77,16 @@ Changes make it into `main` via PRs through other branches. All reviewers must c
 ### Merging
 
 PRs to `main` should be **squashed and merged**. PRs from forks will be merged in by maintainers when they deem it ready. For PRs between branches in the repo, the reviewers should leave the merge for the author to complete, unless it blocks their work / author is unavailable / etc. This allows the author to make further changes / close the PR after it has been approved.
+
+## C++20 Limitations
+
+The lowest common denominator of hardware for `facade` is Raspberry Pi 4, which as of this writing offers GCC 10.2 on aarch64 Raspbian. That unfortunately adds some constraints to the breadth of C++20 available for use, until that platform offers GCC 11 natively. Note: while the Mesa v3d Vulkan driver for Raspberry Pi 4 is quite reliable now, it is still currently experimental.
+
+| Limitation                                          | Workaround                              |
+|-----------------------------------------------------|-----------------------------------------|
+| No `<syncstream>`                                   | Use a mutex                             |
+| No heteregeneous lookup for unordered containers    | None                                    |
+| No `std::make_unique_for_overwrite`                 | Use `facade::make_unique_for_overwrite` |
+| No floating point overloads for `std::from_chars`   | Use `std::stod` etc                     |
+| Limited `<ranges>` support, if any                  | Use `<algorithm>`                       |
+| Limited sugar like reduced `typename`, `using` enum | Use C++17 syntax                        |
