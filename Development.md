@@ -56,7 +56,7 @@ Once a CMake cache (`build_dir/CMakeCache.txt` and `build_dir/CMakeFiles/...`) h
 
 ## Validation Layers
 
-If the Vulkan SDK is installed and in `PATH`, validation layers should be picked up and enabled automatically in Debug builds. Otherwise, run Vulkan Configurator, enable validation layers through its interface, and then debug / run `facade`. (It doesn't need to be launched through Vulkan Configurator.) There is also `misc/launch.json` as a template for using custom SDK install paths with VSCode.
+If the Vulkan SDK is installed and in `PATH`, validation layers should be picked up and enabled automatically in Debug builds. Otherwise, run Vulkan Configurator, enable validation layers through its interface, and then debug / run `facade`. (It doesn't need to be launched through Vulkan Configurator.) There is also `launch.json` as a template for using custom SDK install paths with VSCode at the end of this page.
 
 ## Embedding Shaders
 
@@ -90,3 +90,48 @@ The lowest common denominator of hardware for `facade` is Raspberry Pi 4, which 
 | No floating point overloads for `std::from_chars`   | Use `std::stod` etc                     |
 | Limited `<ranges>` support, if any                  | Use `<algorithm>`                       |
 | Limited sugar like reduced `typename`, `using` enum | Use C++17 syntax                        |
+
+## VSCode launch.json template
+
+```json
+{
+  // Modify this file and copy to .vscode/ (in the project root) to enable F5 debugging, 
+  // setting custom working directories, using a custom Vulkan loader, etc
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "(gdb) Launch",
+      "type": "cppdbg",
+      "request": "launch",
+      "program": "${command:cmake.launchTargetPath}",
+      "args": [],
+      "stopAtEntry": false,
+      "cwd": "${workspaceFolder}",
+      "environment": [
+        {
+          "name": "LD_LIBRARY_PATH",
+          "value": "/path/to/vulkan-sdk/lib"
+        },
+        {
+          "name": "VK_LAYER_PATH",
+          "value": "/path/to/vulkan-sdk/etc/vulkan/explicit_layer.d"
+        }
+      ],
+      "externalConsole": false,
+      "MIMode": "gdb",
+      "setupCommands": [
+        {
+          "description": "Enable pretty-printing for gdb",
+          "text": "-enable-pretty-printing",
+          "ignoreFailures": true
+        },
+        {
+          "description": "Set Disassembly Flavor to Intel",
+          "text": "-gdb-set disassembly-flavor intel",
+          "ignoreFailures": true
+        }
+      ]
+    }
+  ]
+}
+```
