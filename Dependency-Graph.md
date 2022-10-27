@@ -7,22 +7,18 @@
            ↓        ↓
            ----------
               ↓
-              vk    ext/glfw
-               ↓        ↓
-               ----------
-                     ↓
-                    glfw
-                     ↓
-                     -
-                     ↓
-  ext/dear_imgui   render     ext/djson
-      ↓             ↓  ↓         ↓
-      ---------------  -----------
-            ↓                 ↓
-          engine            scene
-            ↓                 ↓
-            -------------------
-                   ↓
-                context
+  ext/djson   vk        ext/glfw
+     ↓       ↓  ↓            ↓
+     -----  --  ---------------
+         ↓  ↓           ↓
+        scene          glfw
+          ↓             ↓
+          ↓             --------
+          ↓                    ↓
+          ↓     render    ext/dear_imgui
+          ↓       ↓            ↓
+          ----------------------
+                ↓
+            engine
 ```
  
